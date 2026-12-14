@@ -114,13 +114,13 @@ body {
 /* Floating Top-Left Control Widget */
 .control-widget {
   position: fixed;
-  inset-block-start: 1rem;
-  inset-inline-start: 1rem;
+  inset-block-start: calc(1rem + env(safe-area-inset-top, 0px));
+  inset-inline-start: calc(1rem + env(safe-area-inset-left, 0px));
   z-index: 1000;
-  inline-size: min(22.5rem, calc(100vw - 2rem));
-  inline-size: min(22.5rem, calc(100dvw - 2rem));
-  max-block-size: calc(100vh - 2rem);
-  max-block-size: calc(100dvh - 2rem);
+  inline-size: min(22.5rem, calc(100vw - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  inline-size: min(22.5rem, calc(100dvw - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  max-block-size: calc(100vh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  max-block-size: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   padding: 1rem;
   border-radius: 1rem;
@@ -506,6 +506,11 @@ body {
   .base-map-tiles {
     filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9);
   }
+}
+
+.leaflet-bottom.leaflet-right {
+  inset-block-end: env(safe-area-inset-bottom, 0px);
+  inset-inline-end: env(safe-area-inset-right, 0px);
 }
 
 .leaflet-control-zoom a {
