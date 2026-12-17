@@ -1,0 +1,501 @@
+/* ==========================================================================
+   THE GRID — Dual-Era Visual Themes (1980s Vector CRT vs Modern Obsidian)
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+  --focus-color: #ffffff;
+  --hud-radius: 2px;
+  --hud-bg: rgba(0, 4, 12, 0.82);
+  --hud-border: #00e8ff;
+  --hud-border-subtle: rgba(0, 232, 255, 0.35);
+  --accent-primary: #00f2ff;
+  --accent-secondary: #ffdd22;
+  --accent-alert: #ff2844;
+  --text-primary: #e8fcff;
+  --text-muted: #7fd6e8;
+  --font-display: 'Courier New', 'OCR A Extended', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-ui: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --glow-strong: 0 0 14px rgba(0, 242, 255, 0.65), 0 0 28px rgba(0, 140, 255, 0.35);
+  --glow-soft: 0 0 10px rgba(0, 242, 255, 0.32);
+}
+
+/* Modern Era (Legacy / Ares) — Frosted Obsidian Glass & Razor LED Hairlines */
+html[data-era='modern'] {
+  --hud-radius: 14px;
+  --hud-bg: rgba(5, 13, 24, 0.68);
+  --hud-border: rgba(110, 244, 255, 0.42);
+  --hud-border-subtle: rgba(110, 244, 255, 0.2);
+  --accent-primary: #6ef4ff;
+  --accent-secondary: #ff7a18;
+  --accent-alert: #ff2b3a;
+  --text-primary: #f2fbff;
+  --text-muted: #93b8cc;
+  --font-display: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+  --font-ui: 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --glow-strong: 0 0 18px rgba(110, 244, 255, 0.45), 0 0 36px rgba(16, 130, 195, 0.28);
+  --glow-soft: 0 0 12px rgba(110, 244, 255, 0.2);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #000000;
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Viewport & 3D Canvas */
+.viewport {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  user-select: none;
+}
+
+.grid-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.grid-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+/* ==========================================================================
+   Era Atmosphere Overlay (Subtle CRT scanlines in 1980s, Glass Vignette in Modern)
+   ========================================================================== */
+.screen-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.35s ease;
+}
+
+html[data-era='1980s'] .screen-atmosphere {
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 18, 36, 0.2) 3px,
+      rgba(0, 0, 0, 0.22) 4px
+    ),
+    radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.56) 100%);
+}
+
+html[data-era='modern'] .screen-atmosphere {
+  background-image: radial-gradient(
+    ellipse at 50% 45%,
+    transparent 52%,
+    rgba(1, 5, 12, 0.62) 100%
+  );
+}
+
+/* Single smooth scanline sweep when switching eras (opted-in for motion preference) */
+.era-transition-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 242, 255, 0.08) 42%,
+    rgba(220, 252, 255, 0.65) 50%,
+    rgba(0, 242, 255, 0.08) 58%,
+    transparent 100%
+  );
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .era-transition-sweep.is-sweeping {
+    animation: grid-reboot-sweep 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+}
+
+@keyframes grid-reboot-sweep {
+  0% {
+    opacity: 0.9;
+    transform: translateY(-100%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+/* ==========================================================================
+   HUD Containers
+   ========================================================================== */
+.hud {
+  position: absolute;
+  z-index: 10;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    border-radius 0.35s ease;
+}
+
+.viewport.hud-hidden .hud,
+.viewport.hud-hidden .interaction-hint {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+}
+
+/* Top Bar */
+.hud-top {
+  top: 18px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+}
+
+.brand-cluster,
+.telemetry {
+  pointer-events: auto;
+  background: var(--hud-bg);
+  border: 1.5px solid var(--hud-border);
+  border-radius: var(--hud-radius);
+  box-shadow: var(--glow-soft);
+  padding: 10px 16px;
+  backdrop-filter: blur(12px);
+}
+
+html[data-era='1980s'] .brand-cluster,
+html[data-era='1980s'] .telemetry,
+html[data-era='1980s'] .hud-bottom {
+  box-shadow:
+    inset 0 0 12px rgba(0, 232, 255, 0.16),
+    var(--glow-soft);
+  clip-path: polygon(
+    10px 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%,
+    0 10px
+  );
+}
+
+.brand-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  color: var(--accent-primary);
+  text-shadow: var(--glow-strong);
+  line-height: 1.15;
+}
+
+.era-badge {
+  margin: 4px 0 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-secondary);
+}
+
+.telemetry {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.telemetry-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.telemetry-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+}
+
+.telemetry-value {
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+/* Bottom Control Dock */
+.hud-bottom {
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 28px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 22px;
+  background: var(--hud-bg);
+  border: 1.5px solid var(--hud-border);
+  border-radius: var(--hud-radius);
+  box-shadow: var(--glow-strong);
+  backdrop-filter: blur(16px);
+}
+
+.viewport.hud-hidden .hud-bottom {
+  transform: translateX(-50%) translateY(16px);
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.divider {
+  width: 1px;
+  height: 24px;
+  background: var(--hud-border-subtle);
+}
+
+/* ==========================================================================
+   Era Switcher (<input type="checkbox" switch>)
+   ========================================================================== */
+.era-switcher {
+  gap: 10px;
+}
+
+.era-option {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 4px 6px;
+  color: var(--text-muted);
+  transition: color 0.25s ease, text-shadow 0.25s ease;
+}
+
+html[data-era='1980s'] .era-option-classic {
+  color: var(--accent-secondary);
+  text-shadow: 0 0 12px rgba(255, 221, 34, 0.7);
+}
+
+html[data-era='modern'] .era-option-modern {
+  color: var(--accent-primary);
+  text-shadow: 0 0 12px rgba(110, 244, 255, 0.75);
+}
+
+.switch-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 44px;
+  min-block-size: 36px;
+  cursor: pointer;
+}
+
+input[type='checkbox'][switch] {
+  accent-color: var(--accent-primary);
+  margin: 0;
+  cursor: pointer;
+  transform: scale(1.2);
+}
+
+/* ==========================================================================
+   Buttons & Speed Slider
+   ========================================================================== */
+.hud-btn {
+  appearance: none;
+  background: rgba(0, 24, 42, 0.55);
+  color: var(--text-primary);
+  border: 1px solid var(--hud-border-subtle);
+  border-radius: calc(var(--hud-radius) * 0.65);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  min-block-size: 36px;
+  min-inline-size: 44px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.hud-btn:hover {
+  background: rgba(0, 232, 255, 0.16);
+  border-color: var(--accent-primary);
+}
+
+.hud-btn.is-active,
+.hud-btn[aria-pressed='true'] {
+  background: rgba(0, 232, 255, 0.24);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+  box-shadow: var(--glow-soft);
+}
+
+html[data-era='modern'] .hud-btn.is-active,
+html[data-era='modern'] .hud-btn[aria-pressed='true'] {
+  background: rgba(110, 244, 255, 0.2);
+  border-color: var(--accent-primary);
+}
+
+.hud-btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.control-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.speed-slider {
+  width: 82px;
+  accent-color: var(--accent-primary);
+  cursor: pointer;
+}
+
+/* Focus indicators (High-contrast 3:1+ WCAG 2.4.7 / 1.4.11) */
+:where(button, input):focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 3px;
+}
+
+/* Restore HUD button when UI is hidden */
+.restore-hud-btn {
+  position: absolute;
+  bottom: 18px;
+  right: 20px;
+  z-index: 12;
+  background: var(--hud-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--hud-border);
+  border-radius: var(--hud-radius);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 9px 14px;
+  min-block-size: 38px;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+}
+
+.restore-hud-btn:hover {
+  border-color: var(--accent-primary);
+  box-shadow: var(--glow-soft);
+}
+
+/* Subtle bottom keyboard hint */
+.interaction-hint {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  margin: 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: rgba(190, 232, 245, 0.62);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.interaction-hint kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid rgba(190, 232, 245, 0.32);
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 0.66rem;
+  color: var(--text-primary);
+}
+
+/* Coarse pointer / mobile ergonomics */
+@media (pointer: coarse) {
+  .hud-btn {
+    min-block-size: 44px;
+    padding: 10px 14px;
+  }
+}
+
+@media (max-width: 820px) {
+  .hud-top {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+  }
+
+  .telemetry {
+    gap: 10px;
+    padding: 8px 12px;
+  }
+
+  .hud-bottom {
+    bottom: 16px;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .divider {
+    display: none;
+  }
+
+  .interaction-hint {
+    display: none;
+  }
+}

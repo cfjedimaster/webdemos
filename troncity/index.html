@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-era="1980s">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>THE GRID — Tron World Visualizer</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <main class="viewport" aria-label="Tron 3D World Visualizer">
+      <canvas
+        class="grid-canvas"
+        role="img"
+        aria-label="Interactive 3D flight over the neon metropolis of Tron. Drag to look around or use the HUD controls to switch between 1980s and Modern eras."
+      ></canvas>
+
+      <!-- Subtle era-specific visual screen layer (scanlines in 1980s, cinematic vignette in Modern) -->
+      <div class="screen-atmosphere" aria-hidden="true"></div>
+      <div class="era-transition-sweep" aria-hidden="true"></div>
+
+      <!-- Top HUD bar: Era identity + live Grid telemetry -->
+      <header class="hud hud-top">
+        <div class="brand-cluster">
+          <h1 class="brand-title">THE GRID</h1>
+          <p class="era-badge" data-role="era-subtitle">ENCOM SYSTEM // 1982</p>
+        </div>
+
+        <div class="telemetry" aria-label="Flight telemetry">
+          <div class="telemetry-item">
+            <span class="telemetry-label">SECTOR</span>
+            <span class="telemetry-value" data-role="telemetry-sector">000</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">ALT</span>
+            <span class="telemetry-value" data-role="telemetry-altitude">78m</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">VEL</span>
+            <span class="telemetry-value" data-role="telemetry-velocity">231 km/h</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Bottom HUD dock: Era Toggle Switch + Camera & Flight Controls -->
+      <aside class="hud hud-bottom" aria-label="Visualizer controls">
+        <div class="control-group era-switcher">
+          <span class="era-option era-option-classic" data-era-label="1980s">1980s</span>
+          <label class="switch-label" for="era-toggle">
+            <span class="visually-hidden">Switch visual era between 1980s Tron and Modern Tron</span>
+            <input id="era-toggle" class="era-switch-input" type="checkbox" switch />
+          </label>
+          <span class="era-option era-option-modern" data-era-label="modern">Modern</span>
+        </div>
+
+        <div class="divider" aria-hidden="true"></div>
+
+        <fieldset class="control-group camera-modes">
+          <legend class="visually-hidden">Camera perspective</legend>
+          <button type="button" class="hud-btn is-active" data-camera-mode="flyover" aria-pressed="true">
+            Flyover
+          </button>
+          <button type="button" class="hud-btn" data-camera-mode="skim" aria-pressed="false">
+            Grid Skim
+          </button>
+          <button type="button" class="hud-btn" data-camera-mode="vista" aria-pressed="false">
+            High Vista
+          </button>
+        </fieldset>
+
+        <div class="divider" aria-hidden="true"></div>
+
+        <div class="control-group speed-control">
+          <label class="control-label" for="speed-slider">Speed</label>
+          <input
+            id="speed-slider"
+            class="speed-slider"
+            type="range"
+            min="0.3"
+            max="2.2"
+            step="0.1"
+            value="1.0"
+          />
+        </div>
+
+        <div class="divider" aria-hidden="true"></div>
+
+        <div class="control-group action-buttons">
+          <button type="button" class="hud-btn" data-action="toggle-pause">Pause</button>
+          <button type="button" class="hud-btn" data-action="toggle-audio" aria-pressed="false">
+            Sound
+          </button>
+          <button type="button" class="hud-btn hud-btn-ghost" data-action="toggle-hud" aria-pressed="false">
+            Hide HUD
+          </button>
+        </div>
+      </aside>
+
+      <!-- Compact restore button shown only when HUD is hidden -->
+      <button type="button" class="restore-hud-btn" data-action="restore-hud" hidden>
+        Show HUD
+      </button>
+
+      <!-- Hint strip -->
+      <p class="interaction-hint" aria-hidden="true">
+        Drag to look around · Press <kbd>T</kbd> to switch era · <kbd>Space</kbd> to pause · <kbd>H</kbd> to toggle HUD
+      </p>
+
+      <!-- Screen-reader announcements -->
+      <div class="visually-hidden" role="status" aria-live="polite" data-role="announcer"></div>
+    </main>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.174.0/build/three.module.js",
+          "three/examples/jsm/": "https://unpkg.com/three@0.174.0/examples/jsm/",
+          "input-switch-polyfill": "https://unpkg.com/input-switch-polyfill@1.12.0/input-switch-polyfill.js"
+        }
+      }
+    </script>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
